@@ -10,6 +10,7 @@ use App\Models\Document;
 use App\Models\DuplicateFlag;
 use App\Models\ExtractableEntity;
 use App\Models\File;
+use App\Models\FileProcessingAnalytic;
 use App\Models\Invoice;
 use App\Models\InvoiceLineItem;
 use App\Models\JobHistory;
@@ -568,12 +569,12 @@ it('keeps shared upload pickers readable in both themes through focus selection 
             $browser->script('document.documentElement.classList.toggle("dark", '.($dark ? 'true' : 'false').')');
             foreach (['collections' => 'Picker folder', 'tags' => 'Picker tag'] as $kind => $name) {
                 $selector = 'input[placeholder="Search or create '.$kind.'..."]';
-                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement).backgroundColor", $dark ? 'rgb(24, 24, 27)' : 'rgb(255, 255, 255)');
+                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement).backgroundColor", $dark ? 'oklch(0.21 0.006 285.885)' : 'rgb(255, 255, 255)');
                 $browser->type($selector, 'Picker')->waitFor('.relative:has('.$selector.') > .absolute');
-                $browser->assertScript("getComputedStyle(document.querySelector('$selector'), '::placeholder').color", $dark ? 'rgb(161, 161, 170)' : 'rgb(113, 113, 122)');
-                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement.nextElementSibling).color", $dark ? 'rgb(244, 244, 245)' : 'rgb(24, 24, 27)');
+                $browser->assertScript("getComputedStyle(document.querySelector('$selector'), '::placeholder').color", $dark ? 'oklch(0.705 0.015 286.067)' : 'oklch(0.552 0.016 285.938)');
+                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement.nextElementSibling).color", $dark ? 'oklch(0.967 0.001 286.375)' : 'oklch(0.21 0.006 285.885)');
                 $browser->click('.relative:has('.$selector.') > .absolute > div:first-child')->assertSee($name);
-                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement.querySelector('span')).color", $dark ? 'rgb(244, 244, 245)' : 'rgb(24, 24, 27)');
+                $browser->assertScript("getComputedStyle(document.querySelector('$selector').parentElement.querySelector('span')).color", $dark ? 'oklch(0.967 0.001 286.375)' : 'oklch(0.21 0.006 285.885)');
                 $browser->click('.relative:has('.$selector.') > div > span > button');
             }
         }
@@ -679,6 +680,14 @@ it('shows each receipt membership once and gives optional metadata clear empty s
 
 it('identifies the admin processing analytics browser page', function (): void {
     $user = $this->createUser(['is_admin' => true]);
+    FileProcessingAnalytic::create([
+        'file_id' => File::factory()->for($user)->create()->id,
+        'user_id' => $user->id,
+        'processing_type' => 'invoice',
+        'document_type' => 'invoice',
+        'processing_status' => 'completed',
+        'classification_confidence' => 0.95,
+    ]);
     $this->browse(function (Browser $browser) use ($user): void {
         $browser->loginAs($user)->visit('/analytics/processing')->waitForText('Processing analytics')
             ->assertTitleContains('Processing analytics')->assertSee('Counts and averages across recorded processing attempts.')
@@ -1430,7 +1439,7 @@ it('retains nested folder context in upload library and search selectors', funct
         $browser->type('input[placeholder="Search or create collections..."]', 'Eksempelveien')->keys('input[placeholder="Search or create collections..."]', WebDriverKeys::ENTER)
             ->assertSee('Building → Contracts → Eksempelveien');
         $browser->visit('/library')->waitFor('@library-query')->press('Filters')->assertSee('Building → Contracts → Eksempelveien');
-        $browser->visit('/search')->waitFor('#search-collection')->assertSeeIn('#search-collection', 'Building → Contracts → Eksempelveien');
+        $browser->visit('/search')->waitFor('#search-collection')->waitForTextIn('#search-collection', 'Building → Contracts → Eksempelveien');
     });
 });
 

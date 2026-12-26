@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\Inertia\FileInertiaResource;
 use App\Models\File;
 use App\Models\Merchant;
 use App\Models\Receipt;
+use App\Models\Tag;
 use App\Models\Voucher;
 use App\Models\Warranty;
+use App\Services\LibraryService;
 use App\Services\MonetarySummaryService;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -22,8 +25,8 @@ class DashboardController extends Controller
         $archiveStats = ['total' => $fileCounts->sum(),
             'processing' => ($fileCounts['pending'] ?? 0) + ($fileCounts['processing'] ?? 0),
             'failed' => $fileCounts['failed'] ?? 0, 'needs_review' => ($fileCounts['needs_review'] ?? 0) + File::query()->where('user_id', $userId)->whereNotIn('status', ['needs_review', 'failed'])->where('meta->workspace_review->status', 'flagged')->count()];
-        $recentUploads = app(\App\Services\LibraryService::class)->query(auth()->user(), [])->limit(12)->get()
-            ->map(fn (File $file): array => \App\Http\Resources\Inertia\FileInertiaResource::forIndex($file)->toArray(request()));
+        $recentUploads = app(LibraryService::class)->query(auth()->user(), [])->limit(12)->get()
+            ->map(fn (File $file): array => FileInertiaResource::forIndex($file)->toArray(request()));
 
         $currency = auth()->user()->preference('currency', 'NOK');
         $summary = app(MonetarySummaryService::class)->aggregate(
@@ -71,7 +74,7 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', [
             'archiveStats' => $archiveStats,
             'recentUploads' => $recentUploads,
-            'workspaceTags' => \App\Models\Tag::query()->where('user_id', $userId)->orderBy('name')->get(['id', 'name']),
+            'workspaceTags' => Tag::query()->where('user_id', $userId)->orderBy('name')->get(['id', 'name']),
             ...$stats,
             ...$expiryWidgets,
             'recentReceipts' => $recentReceipts,

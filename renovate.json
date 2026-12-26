@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>pondi/renovate-config"
-  ]
+  "extends": ["github>pondi/renovate-config"],
+  "enabledManagers": ["composer", "npm"],
+  "constraints": {
+    "npm": "^11.0.0"
+  }
 }

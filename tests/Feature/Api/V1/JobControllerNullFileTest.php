@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\File;
 use App\Models\JobHistory;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
@@ -26,7 +27,7 @@ it('returns 404 when job file belongs to another user', function () {
     $otherUser = User::factory()->create();
     Sanctum::actingAs($user);
 
-    $file = \App\Models\File::factory()->create(['user_id' => $otherUser->id]);
+    $file = File::factory()->create(['user_id' => $otherUser->id]);
 
     $job = JobHistory::create([
         'uuid' => fake()->uuid(),

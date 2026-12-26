@@ -1,0 +1,5 @@
+# GitHub's Ubuntu runners apply Docker's AppArmor profile, which blocks the mounts Bubblewrap needs.
+services:
+  app:
+    security_opt:
+      - apparmor=unconfined

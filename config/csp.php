@@ -1,5 +1,9 @@
 <?php
 
+use App\Support\Csp\AppPreset;
+use App\Support\Csp\ViteNonceGenerator;
+use Spatie\Csp\Presets\BunnyFonts;
+
 return [
 
     /*
@@ -7,8 +11,8 @@ return [
      * any class that implements `Spatie\Csp\Preset`
      */
     'presets' => [
-        App\Support\Csp\AppPreset::class,
-        Spatie\Csp\Presets\BunnyFonts::class,
+        AppPreset::class,
+        BunnyFonts::class,
     ],
 
     /**
@@ -52,7 +56,7 @@ return [
     /*
      * The class responsible for generating the nonces used in inline tags and headers.
      */
-    'nonce_generator' => App\Support\Csp\ViteNonceGenerator::class,
+    'nonce_generator' => ViteNonceGenerator::class,
 
     /*
      * Set false to disable automatic nonce generation and handling.

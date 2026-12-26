@@ -1439,7 +1439,7 @@ it('retains nested folder context in upload library and search selectors', funct
         $browser->type('input[placeholder="Search or create collections..."]', 'Eksempelveien')->keys('input[placeholder="Search or create collections..."]', WebDriverKeys::ENTER)
             ->assertSee('Building → Contracts → Eksempelveien');
         $browser->visit('/library')->waitFor('@library-query')->press('Filters')->assertSee('Building → Contracts → Eksempelveien');
-        $browser->visit('/search')->waitFor('#search-collection')->assertSeeIn('#search-collection', 'Building → Contracts → Eksempelveien');
+        $browser->visit('/search')->waitFor('#search-collection')->waitForTextIn('#search-collection', 'Building → Contracts → Eksempelveien');
     });
 });
 

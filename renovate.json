@@ -4,5 +4,20 @@
   "enabledManagers": ["composer", "npm"],
   "constraints": {
     "npm": "^11.0.0"
-  }
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "Refresh transitive dependencies weekly; merged by hand because they skip the release age rule",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": true,
+      "automerge": false
+    }
+  ]
 }

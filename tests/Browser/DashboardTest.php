@@ -29,7 +29,7 @@ test('dashboard identifies failed work and opens the filtered review queue', fun
             ->assertPresent('@library-file-'.$file->id)
             ->click('@library-file-'.$file->id)->waitFor('[aria-label="Selected document"]')->waitForText('Document information')
             ->click('button[aria-label="Back to files"]')->waitUntilMissing('[aria-label="Selected document"]')
-            ->assertScript('document.activeElement.getAttribute("dusk")', 'library-file-'.$file->id);
+            ->waitUntil('document.activeElement.getAttribute("dusk") === "library-file-'.$file->id.'"');
         foreach ([[1440, 900], [1280, 800]] as [$width, $height]) {
             $browser->resize($width, $height)
                 ->assertScript('document.querySelector("[aria-label=\"Archive shortcuts\"]").getBoundingClientRect().bottom <= innerHeight', true)

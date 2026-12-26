@@ -36,7 +36,7 @@ COPY deploy/docker/entrypoint.sh deploy/docker/test.sh deploy/docker/bootstrap.s
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/test.sh /usr/local/bin/bootstrap.sh
 COPY --chown=www-data:www-data . .
 RUN composer dump-autoload --no-interaction --no-scripts \
-    && VITE_REVERB_APP_KEY=paperpulse-local VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8081 VITE_REVERB_SCHEME=http npm run build \
+    && VITE_APP_NAME=PaperPulse VITE_REVERB_APP_KEY=paperpulse-local VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8081 VITE_REVERB_SCHEME=http npm run build \
     && mkdir -p /data/meilisearch /data/runtime storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && mkdir -p vendor/pestphp/pest-plugin-mutate/.temp/pest-mutate-cache vendor/pestphp/pest/.temp \
     && chown -R www-data:www-data vendor/pestphp/pest-plugin-mutate/.temp vendor/pestphp/pest/.temp \

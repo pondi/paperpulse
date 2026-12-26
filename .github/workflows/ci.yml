@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint, build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Office conversion runs in Bubblewrap, which Ubuntu 24.04 blocks by default.
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      # Installs from both lockfiles and runs the frontend build.
+      - name: Build application image
+        run: docker compose build app
+
+      - name: Check formatting
+        run: docker compose run --rm --no-deps -T app vendor/bin/pint --test
+
+      - name: Static analysis
+        run: docker compose run --rm --no-deps -T app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Start services
+        run: docker compose up --detach --wait --wait-timeout 300
+
+      # Skipped tests fail the build: the container provides every service they need.
+      - name: Backend tests
+        run: docker compose exec -T app test.sh backend --fail-on-skipped
+
+      - name: Browser tests
+        run: docker compose exec -T app test.sh browser --fail-on-skipped
+
+      - name: Show service logs
+        if: failure()
+        run: docker compose logs --no-color --tail=300

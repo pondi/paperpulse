@@ -4,7 +4,7 @@ FROM composer:2 AS composer
 FROM getmeili/meilisearch:v1.15 AS meilisearch
 FROM php:8.5-fpm-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nginx supervisor curl ca-certificates git unzip gosu musl \
+    nginx supervisor curl ca-certificates git unzip gosu \
     libpq-dev libzip-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
     libmagickwand-dev imagemagick ghostscript chromium chromium-driver \
     libreoffice-writer libreoffice-calc libreoffice-impress bubblewrap \
@@ -19,9 +19,11 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
-COPY --from=meilisearch /bin/meilisearch /usr/local/bin/meilisearch
-COPY --from=meilisearch /usr/lib/libgcc_s.so.1 /usr/lib/libgcc_s.so.1
-RUN for path in /etc/ld-musl-*.path; do echo /usr/lib >> "$path"; done
+# The Alpine binary needs its own musl loader; Debian's older musl crashes it on amd64.
+COPY --from=meilisearch /bin/meilisearch /lib/ld-musl-*.so.1 /usr/lib/libgcc_s.so.1 /opt/meilisearch/
+RUN printf '#!/bin/sh\nexec /opt/meilisearch/ld-musl-*.so.1 --library-path /opt/meilisearch /opt/meilisearch/meilisearch "$@"\n' > /usr/local/bin/meilisearch \
+    && chmod +x /usr/local/bin/meilisearch \
+    && meilisearch --version
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-scripts

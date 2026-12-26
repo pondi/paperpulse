@@ -31,7 +31,7 @@ class CategoryController extends Controller
     {
         $currency = auth()->user()->preference('currency', 'NOK');
         $summary = app(MonetarySummaryService::class)->aggregate(Receipt::where('user_id', auth()->id())->whereNotNull('category_id')->lazyById(200),
-            ['total' => 'total_amount'], 'receipt_date', $currency, ['category' => fn ($receipt) => $receipt->category_id]);
+            ['total' => 'total_amount'], 'receipt_date', $currency, ['category' => fn (Receipt $receipt) => $receipt->category_id]);
         $categories = auth()->user()->categories()
             ->ordered()
             ->withCount(['receipts', 'documents'])

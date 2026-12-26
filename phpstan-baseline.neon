@@ -39,12 +39,6 @@ parameters:
 			path: app/Console/Commands/NotifyExpiringWarranties.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: app/Console/Commands/RegenerateImagePreviews.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:indexableAs\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -837,7 +831,7 @@ parameters:
 			path: app/Jobs/Receipts/ProcessReceipt.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\>\>\:\:shouldBeSearchable\(\)\.$#'
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:shouldBeSearchable\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Jobs/Search/ReindexFile.php
@@ -1593,12 +1587,6 @@ parameters:
 			path: app/Services/BulkUpload/BulkUploadService.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: app/Services/ConversionService.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 2
@@ -1689,7 +1677,7 @@ parameters:
 			path: app/Services/Files/FileDeletionService.php
 
 		-
-			message: '#^Parameter &\$records by\-ref type of method App\\Services\\Files\\FileDeletionService\:\:collectRestoreRecords\(\) expects list\<array\{type\: class\-string\<Illuminate\\Database\\Eloquent\\Model\>, id\: int\}\>, non\-empty\-list\<array\{type\: class\-string\<Illuminate\\Database\\Eloquent\\Model\>, id\: mixed\}\> given\.$#'
+			message: '#^Parameter &\$records by\-ref type of method App\\Services\\Files\\FileDeletionService\:\:collectRestoreRecords\(\) expects list\<array\{type\: class\-string\<Illuminate\\Database\\Eloquent\\Model\>, id\: int\}\>, non\-empty\-list\<array\{type\: class\-string\<Illuminate\\Database\\Eloquent\\Model\>&literal\-string, id\: mixed\}\|array\{type\: class\-string\<Illuminate\\Database\\Eloquent\\Model\>, id\: int\}\> given\.$#'
 			identifier: parameterByRef.type
 			count: 1
 			path: app/Services/Files/FileDeletionService.php

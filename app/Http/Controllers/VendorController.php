@@ -65,7 +65,7 @@ class VendorController extends Controller
                 return $item;
             });
         $totals = app(MonetarySummaryService::class)->aggregate($items, ['total' => 'amount'], 'date', $currency,
-            ['vendor' => fn ($item) => $item->vendor_id]);
+            ['vendor' => fn (LineItem $item) => $item->vendor_id]);
         $vendors->through(fn (Vendor $vendor): array => [
             'id' => $vendor->id,
             'name' => $vendor->name,

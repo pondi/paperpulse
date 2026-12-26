@@ -59,7 +59,7 @@ class MerchantController extends Controller
         $currency = auth()->user()->preference('currency', 'NOK');
         $totals = app(MonetarySummaryService::class)->aggregate(Receipt::where('user_id', auth()->id())
             ->whereIn('merchant_id', $merchants->getCollection()->pluck('id'))->lazyById(200), ['total' => 'total_amount'], 'receipt_date', $currency,
-            ['merchant' => fn ($receipt) => $receipt->merchant_id]);
+            ['merchant' => fn (Receipt $receipt) => $receipt->merchant_id]);
         $merchants->through(fn ($merchant) => [
             'id' => $merchant->id,
             'name' => $merchant->name,

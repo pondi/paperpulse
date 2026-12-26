@@ -248,10 +248,10 @@ class AnalyticsController extends Controller
         $query = Receipt::where('user_id', $userId)
             ->when($startDate, fn ($q) => $q->whereBetween('receipt_date', [$startDate, $endDate]));
         $summary = $this->summaries->aggregate((clone $query)->with('merchant')->lazyById(200), ['total' => 'total_amount', 'tax' => 'tax_amount'], 'receipt_date', auth()->user()->preference('currency', 'NOK'), [
-            'category' => fn ($row) => $row->receipt_category ?: 'Uncategorized',
-            'merchant' => fn ($row) => $row->merchant?->name ?: 'Unknown',
-            'month' => fn ($row) => $row->receipt_date?->format('Y-m') ?? 'Undated',
-            'day' => fn ($row) => $row->receipt_date?->format('D') ?? 'Undated',
+            'category' => fn (Receipt $row) => $row->receipt_category ?: 'Uncategorized',
+            'merchant' => fn (Receipt $row) => $row->merchant?->name ?: 'Unknown',
+            'month' => fn (Receipt $row) => $row->receipt_date?->format('Y-m') ?? 'Undated',
+            'day' => fn (Receipt $row) => $row->receipt_date?->format('D') ?? 'Undated',
         ]);
         $total = $summary['amounts']['total'];
 
@@ -382,7 +382,7 @@ class AnalyticsController extends Controller
         $summary = $this->summaries->aggregate(Contract::where('user_id', $userId)
             ->when($startDate, fn ($q) => $q->whereBetween('effective_date', [$startDate, $endDate]))->lazyById(200),
             ['total' => 'contract_value'], 'effective_date', auth()->user()->preference('currency', 'NOK'),
-            ['type' => fn ($row) => $row->contract_type ?: 'Other']);
+            ['type' => fn (Contract $row) => $row->contract_type ?: 'Other']);
 
         $statusBreakdown = Contract::where('user_id', $userId)
             ->select('status', DB::raw('COUNT(*) as count'))

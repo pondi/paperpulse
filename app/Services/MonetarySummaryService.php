@@ -9,9 +9,11 @@ class MonetarySummaryService
     public function __construct(private HistoricalCurrencyService $currencyService) {}
 
     /**
-     * @param  iterable<Model>  $rows
+     * @template TModel of Model
+     *
+     * @param  iterable<TModel>  $rows
      * @param  array<string, string>  $amountFields
-     * @param  array<string, callable(Model): string|int>  $groups
+     * @param  array<string, callable(TModel): (string|int|null)>  $groups
      * @return array{count: int, amounts: array<string, float|null>, groups: array<string, array<string|int, array{count: int, total: float|null}>>}
      */
     public function aggregate(iterable $rows, array $amountFields, string $dateField, string $currency, array $groups = []): array

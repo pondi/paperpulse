@@ -11,8 +11,8 @@ use App\Models\File;
 use App\Models\FileShare;
 use App\Models\Invoice;
 use App\Models\Receipt;
-use App\Models\Tag;
 use App\Models\ReturnPolicy;
+use App\Models\Tag;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\Warranty;
@@ -87,7 +87,7 @@ it('resolves legacy entities by file id without guessing their numeric ids', fun
     $document = Document::factory()->create(['user_id' => $this->owner->id, 'file_id' => $this->file->id, 'id' => 50]);
     $this->actingAs($this->owner)->get(route('files.show', $this->file))->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->where('hasLegacyData', true)
-        ->has('extractedEntities', 1)->where('extractedEntities.0.entity.id', $document->id));
+            ->has('extractedEntities', 1)->where('extractedEntities.0.entity.id', $document->id));
     $invoice = Invoice::factory()->create(['user_id' => $this->owner->id, 'file_id' => $this->file->id, 'id' => 99]);
     ExtractableEntity::factory()->create(['user_id' => $this->owner->id, 'file_id' => $this->file->id,
         'entity_type' => 'invoice', 'entity_id' => $invoice->id, 'is_primary' => true]);

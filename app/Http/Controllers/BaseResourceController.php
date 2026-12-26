@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Traits\BelongsToUser;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -101,7 +102,7 @@ abstract class BaseResourceController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id): Response|\Illuminate\Http\RedirectResponse
+    public function show($id): Response|RedirectResponse
     {
         $item = $this->model::with($this->showWith)->findOrFail($id);
 

@@ -17,7 +17,7 @@ it('browses only receipts in the selected owner category and retains empty categ
     Receipt::factory()->create(['user_id' => $user->id]);
     $this->withoutVite()->actingAs($user)->get(route('receipts.index', ['category_id' => $category->id]))
         ->assertOk()->assertInertia(fn ($page) => $page
-            ->where('category.name', 'Garden & Plants')->has('receipts', 1)->where('receipts.0.id', $receipt->id));
+        ->where('category.name', 'Garden & Plants')->has('receipts', 1)->where('receipts.0.id', $receipt->id));
     $this->get(route('receipts.index', ['category_id' => $empty->id]))
         ->assertOk()->assertInertia(fn ($page) => $page->where('category.name', 'Empty garden')->has('receipts', 0));
     $this->actingAs(User::factory()->create())->get(route('receipts.index', ['category_id' => $category->id]))

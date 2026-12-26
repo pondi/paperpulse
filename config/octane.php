@@ -1,5 +1,9 @@
 <?php
 
+use App\Services\ConversionService;
+use App\Services\DocumentService;
+use App\Services\LogoService;
+use App\Services\ReceiptService;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\RequestHandled;
 use Laravel\Octane\Events\RequestReceived;
@@ -127,10 +131,10 @@ return [
         'cache.store',
         'db',
         // Add services that should be reset between requests
-        App\Services\DocumentService::class,
-        App\Services\ReceiptService::class,
-        App\Services\ConversionService::class,
-        App\Services\LogoService::class,
+        DocumentService::class,
+        ReceiptService::class,
+        ConversionService::class,
+        LogoService::class,
     ],
 
     /*

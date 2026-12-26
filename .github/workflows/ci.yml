@@ -18,6 +18,8 @@ jobs:
     name: Lint, build and test
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      COMPOSE_FILE: compose.yaml:.github/compose.ci.yaml
     steps:
       - uses: actions/checkout@v7
         with:
